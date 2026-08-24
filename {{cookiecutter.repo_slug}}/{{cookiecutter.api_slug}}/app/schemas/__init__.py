@@ -3,7 +3,6 @@
 
 from app.schemas.response import APIResponse
 from app.schemas.{{ cookiecutter.pipeline_name }} import (
-    Confidence,
     ExtractedEntities,
     ExtractionClass,
     ExtractionResult,
@@ -11,7 +10,6 @@ from app.schemas.{{ cookiecutter.pipeline_name }} import (
 
 __all__ = [
     "APIResponse",
-    "Confidence",
     "ExtractedEntities",
     "ExtractionClass",
     "ExtractionResult",

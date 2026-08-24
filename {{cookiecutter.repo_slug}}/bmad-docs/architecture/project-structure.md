@@ -46,11 +46,9 @@
 │   └── eval/                 Labelled sample set + scoring harness
 {%- endif %}
 ├── .env.example
-{%- if cookiecutter.dep_manager == "pip-tools" %}
-├── requirements.in / .txt
-├── requirements-dev.in / .txt
-{%- endif %}
-├── pyproject.toml
+├── requirements.in / .txt          Runtime deps — .in is edited, .txt is compiled
+├── requirements-dev.in / .txt      Dev deps, constrained by requirements.txt
+├── pyproject.toml                  Tooling config (ruff, mypy, pytest)
 └── run.py
 ```
 

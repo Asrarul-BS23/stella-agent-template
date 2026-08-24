@@ -11,13 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg unix
     && rm -rf /var/lib/apt/lists/*
 
 {% endif -%}
-{% if cookiecutter.dep_manager == "uv" -%}
-COPY pyproject.toml uv.lock* ./
-RUN pip install --no-cache-dir uv && uv sync --frozen --no-dev
-{% else -%}
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-{% endif -%}
 
 COPY app ./app
 COPY config ./config

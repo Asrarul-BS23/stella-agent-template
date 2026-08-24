@@ -1,7 +1,7 @@
 # Modified by: {{ cookiecutter.author_name }}
 """Shared response envelope — every endpoint returns this, never a raw dict or bare model."""
 
-from typing import Generic, Literal, Optional, TypeVar
+from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel
 
@@ -13,4 +13,4 @@ class APIResponse(BaseModel, Generic[T]):
 
     status: Literal["success", "error"]
     message: str
-    data: Optional[T] = None
+    data: T | None = None

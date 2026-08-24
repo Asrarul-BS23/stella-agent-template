@@ -6,17 +6,46 @@
   "author_name": "Asrarul Hoque",
   "python_version": "3.11",
   "pipeline_name": "triage",
-  "llm_provider": ["anthropic", "openai", "ollama"],
+  "llm_provider": [
+    "anthropic",
+    "openai",
+    "ollama"
+  ],
   "llm_model": "claude-opus-5",
-  "dep_manager": ["pip-tools", "uv"],
-  "include_domain_layer": ["no", "yes"],
-  "include_services_layer": ["yes", "no"],
-  "include_sqs": ["yes", "no"],
-  "include_db": ["yes", "no"],
-  "include_gdpr_worker": ["yes", "no"],
-  "include_eval_harness": ["yes", "no"],
-  "include_docker": ["yes", "no"],
-  "include_bmad_docs": ["yes", "no"],
+  "include_domain_layer": [
+    "no",
+    "yes"
+  ],
+  "include_services_layer": [
+    "yes",
+    "no"
+  ],
+  "include_sqs": [
+    "yes",
+    "no"
+  ],
+  "include_db": [
+    "yes",
+    "no"
+  ],
+  "include_gdpr_worker": [
+    "yes",
+    "no"
+  ],
+  "include_eval_harness": [
+    "yes",
+    "no"
+  ],
+  "include_docker": [
+    "yes",
+    "no"
+  ],
+  "include_bmad_docs": [
+    "yes",
+    "no"
+  ],
   "__package": "app",
-  "_copy_without_render": ["*.jinja"]
+  "_copy_without_render": [
+    "*.jinja"
+  ]
 }

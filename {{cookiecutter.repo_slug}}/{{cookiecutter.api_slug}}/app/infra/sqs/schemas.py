@@ -2,7 +2,7 @@
 """The event envelope every queue message uses — consumers subscribe by type, never by producer."""
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -13,6 +13,6 @@ class EventEnvelope(BaseModel):
     event_type: str
     event_id: str
     subject_id: str
-    correlation_id: Optional[str] = None
+    correlation_id: str | None = None
     timestamp: datetime
     data: dict[str, Any] = Field(default_factory=dict)

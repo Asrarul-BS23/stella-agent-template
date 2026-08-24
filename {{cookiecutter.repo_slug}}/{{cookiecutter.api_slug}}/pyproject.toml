@@ -3,36 +3,9 @@ name = "{{ cookiecutter.api_slug }}"
 version = "0.1.0"
 description = "{{ cookiecutter.description }}"
 requires-python = ">={{ cookiecutter.python_version }}"
-{%- if cookiecutter.dep_manager == "uv" %}
-dependencies = [
-    "fastapi",
-    "uvicorn",
-    "pydantic",
-    "pydantic-settings",
-    "python-dotenv",
-    "pyyaml",
-    "httpx",
-    "langgraph",
-    "langchain",
-{%- if cookiecutter.llm_provider == "anthropic" %}
-    "langchain-anthropic",
-{%- elif cookiecutter.llm_provider == "openai" %}
-    "langchain-openai",
-{%- else %}
-    "langchain-ollama",
-{%- endif %}
-{%- if cookiecutter.include_sqs == "yes" %}
-    "aiobotocore",
-{%- endif %}
-{%- if cookiecutter.include_db == "yes" %}
-    "aioodbc",
-    "sqlalchemy",
-{%- endif %}
-]
 
-[dependency-groups]
-dev = ["pytest", "pytest-asyncio", "respx", "moto[server]", "ruff", "mypy", "types-PyYAML"]
-{%- endif %}
+# Dependencies are declared in requirements.in and compiled to a pinned requirements.txt with
+# pip-tools. They are deliberately not duplicated here — two sources of truth drift.
 
 [build-system]
 requires = ["setuptools>=68.0"]

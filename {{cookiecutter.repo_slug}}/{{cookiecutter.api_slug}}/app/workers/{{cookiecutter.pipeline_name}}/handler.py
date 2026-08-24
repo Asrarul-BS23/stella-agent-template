@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 
 
 def initial_state(subject_id: str, source_text: str) -> {{ cookiecutter.pipeline_name|replace('_', ' ')|title|replace(' ', '') }}State:
-    """Build the starting state for one pipeline run."""
+    """Build the starting state for one pipeline run — every field set exactly once, here."""
     return {
         "subject_id": subject_id,
         "source_text": source_text,
@@ -40,8 +40,5 @@ async def run_pipeline(subject_id: str, source_text: str) -> {{ cookiecutter.pip
 
 async def dispatch_event(envelope: EventEnvelope) -> None:
     """Route a consumed event to the pipeline, ignoring types this worker does not own."""
-    if envelope.event_type != "{{ cookiecutter.pipeline_name }}.requested":
-        logger.debug("Event ignored", extra={"event_type": envelope.event_type})
-        return
-    await run_pipeline(envelope.subject_id, str(envelope.data.get("source_text", "")))
+    raise NotImplementedError
 {%- endif %}

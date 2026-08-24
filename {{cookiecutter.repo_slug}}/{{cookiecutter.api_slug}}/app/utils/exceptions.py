@@ -1,5 +1,9 @@
 # Modified by: {{ cookiecutter.author_name }}
-"""Every custom exception in the app — one module, so no layer invents its own hierarchy."""
+"""Every custom exception in the app — one module, so no layer invents its own hierarchy.
+
+Add a named exception per failure a caller needs to tell apart. A failure that is expected to
+happen sometimes deserves its own type, not a generic one.
+"""
 
 
 class ConfigError(Exception):

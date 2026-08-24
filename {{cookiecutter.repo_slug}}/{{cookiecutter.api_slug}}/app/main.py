@@ -1,13 +1,10 @@
 # Modified by: {{ cookiecutter.author_name }}
-"""App entrypoint — startup validation, route registration, and the background consumer lifespan.
+"""App entrypoint — startup validation, route registration, background task lifespan.
 
-Startup fails loudly on missing or malformed config. A silent fallback to a default would mask
-a real gap in a business-owned mapping.
+Startup fails loudly on missing or malformed config. A silent fallback to a default would mask a
+real gap in a business-owned mapping.
 """
 
-{% if cookiecutter.include_sqs == "yes" -%}
-import asyncio
-{% endif -%}
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -18,68 +15,34 @@ from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
 from app.api.{{ cookiecutter.pipeline_name }} import router as {{ cookiecutter.pipeline_name }}_router
-from app.core.config import get_settings
 from app.core.yaml_config import require_keys
-from app.infra.prompts.validator import validate_prompt_file
-{%- if cookiecutter.include_sqs == "yes" %}
-from app.infra.sqs.consumer import consume_queue
-from app.infra.sqs.dlq_watcher import watch_dlq
-from app.infra.sqs.queue_setup import bootstrap_queues
-{%- endif %}
-{%- if cookiecutter.include_db == "yes" %}
-from app.infra.db.idempotency import is_processed, mark_processed
-{%- endif %}
 from app.schemas import APIResponse
 from app.utils.exceptions import ConfigError
 from app.utils.logging import get_logger
-{%- if cookiecutter.include_sqs == "yes" %}
-from app.workers.{{ cookiecutter.pipeline_name }}.handler import dispatch_event
-{%- endif %}
 
 logger = get_logger(__name__)
 
 
 def _validate_startup_config() -> None:
-    """Validate every business-owned config file and the active prompt version, or refuse to boot."""
-    settings = get_settings()
-    validate_prompt_file(settings.prompt_version)
+    """Validate every business-owned config file, or refuse to boot.
+
+    Add a `require_keys` call here for each new file under config/, and call
+    `validate_prompt_file(settings.prompt_version)` once the prompt loader is implemented.
+    """
     require_keys("routing_map", "classes")
     logger.info("Startup configuration validated")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Validate config, then start and cleanly stop the background consumers."""
+    """Validate config, then start and cleanly stop any background task this app owns."""
     _validate_startup_config()
 {%- if cookiecutter.include_sqs == "yes" %}
-    settings = get_settings()
-    await bootstrap_queues()
-    consumer = asyncio.create_task(
-        consume_queue(
-            settings.sqs_queue_url,
-            dispatch_event,
-{%- if cookiecutter.include_db == "yes" %}
-            is_processed=is_processed,
-            mark_processed=mark_processed,
+    # Start the queue consumer and DLQ watcher here once app/infra/sqs is implemented:
+    #   task = asyncio.create_task(consume_queue(settings.sqs_queue_url, dispatch_event, ...))
+    # Cancel and await every task in the finally block so shutdown stays clean.
 {%- endif %}
-        )
-    )
-    dlq_watcher = asyncio.create_task(watch_dlq())
-    logger.info("Queue consumer and DLQ watcher started")
-    try:
-        yield
-    finally:
-        for task in (consumer, dlq_watcher):
-            task.cancel()
-        for task in (consumer, dlq_watcher):
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
-        logger.info("Queue consumer and DLQ watcher stopped")
-{%- else %}
     yield
-{%- endif %}
 
 
 app = FastAPI(title="{{ cookiecutter.project_name }}", lifespan=lifespan)

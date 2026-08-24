@@ -2,6 +2,7 @@
 
 pytest
 pytest-asyncio
+httpx
 respx
 {% if cookiecutter.include_sqs == "yes" -%}
 moto[server]

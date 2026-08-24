@@ -8,7 +8,6 @@ from pathlib import Path
 API = Path("{{ cookiecutter.api_slug }}")
 PIPELINE = "{{ cookiecutter.pipeline_name }}"
 PROVIDER = "{{ cookiecutter.llm_provider }}"
-DEP_MANAGER = "{{ cookiecutter.dep_manager }}"
 
 
 def drop(*relative_paths: str) -> None:
@@ -51,12 +50,6 @@ for name in ("anthropic", "openai", "ollama"):
     if name != PROVIDER:
         drop(str(providers_dir / f"{name}_provider.py"))
 
-# pip-tools compiles .in -> .txt; uv resolves from pyproject into uv.lock. Never both.
-if DEP_MANAGER == "uv":
-    drop(str(API / "requirements.in"), str(API / "requirements-dev.in"))
-else:
-    drop(str(API / "uv.toml"))
-
 (API / "logs").mkdir(exist_ok=True)
 (API / "logs" / ".gitkeep").touch()
 
@@ -70,12 +63,11 @@ subprocess.run(["git", "init", "-q"], check=False)
 print()
 print(f"Scaffolded {Path.cwd().name}")
 print(f"  cd {Path.cwd().name}/{API}")
-if DEP_MANAGER == "uv":
-    print("  uv sync")
-else:
-    print("  python -m venv .venv && .venv/Scripts/activate")
-    print("  pip install pip-tools && pip-compile requirements.in && pip-compile requirements-dev.in")
-    print("  pip install -r requirements.txt -r requirements-dev.txt")
+print("  python -m venv .venv")
+print(r"  .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate")
+print("  pip install pip-tools")
+print("  pip-compile requirements.in && pip-compile requirements-dev.in")
+print("  pip install -r requirements.txt -r requirements-dev.txt")
 print(f"  # set {PROVIDER.upper()}_API_KEY in .env, then:")
 print("  python run.py")
 sys.exit(0)

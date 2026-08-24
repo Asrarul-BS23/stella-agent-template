@@ -18,7 +18,7 @@ class RunRequest(BaseModel):
 
 
 class RunResponse(BaseModel):
-    """What a caller gets back: the extraction, its validation verdict, and where it was routed."""
+    """The extraction, its validation verdict, and where the item was routed."""
 
     subject_id: str
     extraction: ExtractionResult | None

@@ -1,10 +1,12 @@
 # Modified by: {{ cookiecutter.author_name }}
-"""Scores the pipeline against the labelled sample set and reports each metric separately."""
+"""Scores the pipeline against the labelled sample set and reports each metric separately.
+
+Never average the metrics into one score — they fail for different reasons and carry different
+thresholds. See README.md in this directory for the targets.
+"""
 
 from dataclasses import dataclass, field
 from typing import Any
-
-from app.workers.{{ cookiecutter.pipeline_name }}.handler import run_pipeline
 
 
 @dataclass
@@ -32,34 +34,5 @@ class EvalReport:
 
 
 async def score_samples(samples: list[dict[str, Any]]) -> EvalReport:
-    """Run every sample through the pipeline and accumulate the three headline metrics."""
-    report = EvalReport()
-    for sample in samples:
-        expected = sample["expected"]
-        final = await run_pipeline(sample["sample_id"], sample["source_text"])
-        extraction = final["extraction"]
-        report.total += 1
-
-        if extraction is None:
-            report.failures.append(f"{sample['sample_id']}:no_extraction")
-            continue
-
-        if extraction.extraction_class == expected["extraction_class"]:
-            report.correct_class += 1
-        else:
-            report.failures.append(
-                f"{sample['sample_id']}:class_{extraction.extraction_class}"
-                f"_expected_{expected['extraction_class']}"
-            )
-
-        if expected.get("escalation_detected"):
-            report.escalations_expected += 1
-            if extraction.escalation_detected:
-                report.escalations_caught += 1
-            else:
-                report.failures.append(f"{sample['sample_id']}:escalation_missed")
-
-        report.ungrounded_numbers += sum(
-            1 for error in final["validation_errors"] if error.startswith("ungrounded_number")
-        )
-    return report
+    """Run every sample through the pipeline and accumulate the headline metrics."""
+    raise NotImplementedError

@@ -23,7 +23,7 @@
 | ASGI server | Uvicorn |
 | Data validation | Pydantic v2 |
 | Config management | pydantic-settings |
-| Package management | {% if cookiecutter.dep_manager == "uv" %}`uv` — `pyproject.toml` resolved into a committed `uv.lock`{% else %}`pip-tools` — `requirements.in` compiled to a pinned `requirements.txt`{% endif %} |
+| Package management | `pip-tools` — `requirements.in` compiled to a pinned `requirements.txt`; both committed |
 
 ## LLM & AI
 

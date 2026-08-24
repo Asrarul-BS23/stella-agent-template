@@ -12,6 +12,7 @@ def test_bake_with_defaults_produces_the_expected_layout(cookies):
     assert (api / "app" / "main.py").exists()
     assert (api / "app" / "workers" / "triage" / "graph.py").exists()
     assert (api / "app" / "infra" / "prompts" / "versions" / "v1.0.0.yaml").exists()
+    assert (api / "tests" / "unit" / "test_scaffolding.py").exists()
     assert (api / ".env").exists()
     assert (result.project_path / "bmad-docs" / "architecture" / "tech-stack.md").exists()
 
@@ -66,3 +67,19 @@ def test_bake_keeps_config_free_of_engineering_config(cookies):
     config = result.project_path / "nav-variance-commentary-api" / "config"
     assert (config / "routing_map.yaml").exists()
     assert not (config / "llm.yaml").exists()
+
+
+def test_bake_ships_one_dependency_workflow_only(cookies):
+    """pip-tools is the team's only workflow — no uv artefacts, no duplicated dep lists."""
+    result = cookies.bake()
+
+    api = result.project_path / "nav-variance-commentary-api"
+    assert (api / "requirements.in").exists()
+    assert (api / "requirements-dev.in").exists()
+    assert not (api / "uv.toml").exists()
+    assert not (api / "uv.lock").exists()
+    # Deps live in requirements.in only — a second copy in pyproject.toml would drift.
+    assert "dependencies = [" not in (api / "pyproject.toml").read_text(encoding="utf-8")
+    dockerfile = (api / "Dockerfile").read_text(encoding="utf-8")
+    assert "uv sync" not in dockerfile
+    assert "pip install --no-cache-dir -r requirements.txt" in dockerfile

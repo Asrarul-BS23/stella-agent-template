@@ -1,40 +1,13 @@
 # Modified by: {{ cookiecutter.author_name }}
 # Versioned prompt templates for {{ cookiecutter.project_name }}.
-# One key per distinct LLM call. Bump the file (v1.1.0.yaml) rather than editing in place — the
-# active version is recorded on every run, so any output traces back to the exact prompt.
+# One key per distinct LLM call. Bump the file (v1.1.0.yaml) instead of editing in place, and
+# record in the header what changed and why.
 #
-# v1.0.0 — initial template.
+# v1.0.0 — placeholder. Replace the body below with this project's real prompt.
 
 classify_extract: |
-  <task>
-  You are an extraction assistant for {{ cookiecutter.project_name }}.
-  Read the source text at the end of this prompt and return one ExtractionResult object.
-  </task>
+  Replace this with the prompt for the classify/extract call.
 
-  <instructions>
-    <rule>Choose exactly one extraction_class from the closed taxonomy in the output contract.</rule>
-    <rule>Every value you extract must appear in the source text verbatim (trivial rewordings such
-      as "GBP" for "£" are fine). Never compute, round, sum, average, or infer a number, date, or
-      amount that is not explicitly stated.</rule>
-    <rule>For each claim you make, add one evidence line quoting the span of source text it rests
-      on. An output whose evidence is not present in the source is rejected downstream.</rule>
-    <rule>Leave an entity field null rather than guessing at it.</rule>
-    <rule>Set escalation_detected to true when the text expresses dissatisfaction, a dispute, a
-      threat to withdraw, or an intent to involve legal or regulatory parties. When uncertain,
-      set it to true — a missed escalation is worse than a false alarm.</rule>
-    <rule>Set confidence_band to "high" when the classification is unambiguous, "medium" when the
-      text supports it but with some ambiguity, "low" when a different class is plausible.</rule>
-    <rule>Before finalising, re-check every number and date in your output against the source. If
-      one does not appear there, remove it.</rule>
-  </instructions>
+  Source text is interpolated at the end via the {source_text} placeholder.
 
-  <output_contract>
-  Return an ExtractionResult object with fields: extraction_class (one of CLASS_A, CLASS_B,
-  CLASS_C, OTHER), confidence_score (0.0-1.0), confidence_band ("high" | "medium" | "low"),
-  entities (subject_name, reference_id, amount, effective_date — each nullable), evidence
-  (a non-empty list of quoted source spans), escalation_detected (true | false).
-  </output_contract>
-
-  <source_text>
   {source_text}
-  </source_text>

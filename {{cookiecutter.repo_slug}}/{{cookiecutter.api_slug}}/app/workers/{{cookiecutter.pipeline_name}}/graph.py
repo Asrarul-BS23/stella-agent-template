@@ -7,8 +7,8 @@ responsibility bolted onto an existing node.
 
 from functools import lru_cache
 
+from langchain_core.runnables import Runnable
 from langgraph.graph import END, START, StateGraph
-from langgraph.graph.state import CompiledStateGraph
 
 from app.workers.{{ cookiecutter.pipeline_name }}.nodes.classify_extract import classify_extract
 from app.workers.{{ cookiecutter.pipeline_name }}.nodes.route_outcome import route_outcome
@@ -17,7 +17,7 @@ from app.workers.{{ cookiecutter.pipeline_name }}.state import {{ cookiecutter.p
 
 
 @lru_cache
-def get_{{ cookiecutter.pipeline_name }}_graph() -> CompiledStateGraph:
+def get_{{ cookiecutter.pipeline_name }}_graph() -> Runnable[{{ cookiecutter.pipeline_name|replace('_', ' ')|title|replace(' ', '') }}State, {{ cookiecutter.pipeline_name|replace('_', ' ')|title|replace(' ', '') }}State]:
     """Build and compile the {{ cookiecutter.pipeline_name }} pipeline graph, once per process."""
     builder = StateGraph({{ cookiecutter.pipeline_name|replace('_', ' ')|title|replace(' ', '') }}State)
     builder.add_node("classify_extract", classify_extract)

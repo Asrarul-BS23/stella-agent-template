@@ -98,7 +98,10 @@ async def health() -> APIResponse[None]:
 
 - `pytest` only, `pytest-asyncio` for async
 - Mock all external I/O in unit tests; integration tests run against local infrastructure
-- Test names describe the behaviour, e.g. `test_validate_output_rejects_a_number_absent_from_the_source()`
+- Test names describe the behaviour under test, e.g.
+  `test_validate_output_rejects_a_number_absent_from_the_source()`, not `test_validator_2()`
+- `tests/unit/test_scaffolding.py` ships as a placeholder — replace it with one test file per
+  `app/` module as each layer is implemented
 {%- if cookiecutter.include_eval_harness == "yes" %}
 - The eval suite is the only place a real LLM is called, and it is opt-in (`--run-eval`)
 {%- endif %}
