@@ -1,0 +1,4 @@
+# uv resolves dependencies from pyproject.toml into uv.lock — there is no requirements.in here.
+# Commit uv.lock; run `uv sync` to reproduce the exact environment.
+[pip]
+index-strategy = "unsafe-best-match"

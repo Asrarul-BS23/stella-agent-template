@@ -1,0 +1,68 @@
+"""Bake tests for the template itself — a broken Jinja tag or hook fails here, not in a project."""
+
+import pytest
+
+
+def test_bake_with_defaults_produces_the_expected_layout(cookies):
+    result = cookies.bake()
+
+    assert result.exit_code == 0
+    assert result.exception is None
+    api = result.project_path / "nav-variance-commentary-api"
+    assert (api / "app" / "main.py").exists()
+    assert (api / "app" / "workers" / "triage" / "graph.py").exists()
+    assert (api / "app" / "infra" / "prompts" / "versions" / "v1.0.0.yaml").exists()
+    assert (api / ".env").exists()
+    assert (result.project_path / "bmad-docs" / "architecture" / "tech-stack.md").exists()
+
+
+def test_bake_prunes_every_unselected_layer(cookies):
+    result = cookies.bake(
+        extra_context={
+            "include_sqs": "no",
+            "include_db": "no",
+            "include_gdpr_worker": "no",
+            "include_services_layer": "no",
+            "include_eval_harness": "no",
+            "include_docker": "no",
+            "include_bmad_docs": "no",
+        }
+    )
+
+    assert result.exit_code == 0
+    api = result.project_path / "nav-variance-commentary-api"
+    for pruned in ("app/infra/sqs", "app/infra/db", "app/workers/gdpr", "app/services", "tests/eval"):
+        assert not (api / pruned).exists(), pruned
+    assert not (api / "Dockerfile").exists()
+    assert not (result.project_path / "bmad-docs").exists()
+
+
+def test_bake_generates_only_the_selected_provider_adapter(cookies):
+    result = cookies.bake(extra_context={"llm_provider": "openai", "llm_model": "gpt-4o"})
+
+    assert result.exit_code == 0
+    providers = result.project_path / "nav-variance-commentary-api" / "app" / "infra" / "llm" / "providers"
+    assert (providers / "openai_provider.py").exists()
+    assert not (providers / "anthropic_provider.py").exists()
+
+
+@pytest.mark.parametrize("bad_model", ["claude-haiku-4.5", "claude-sonnet-4-5-20250929"])
+def test_bake_rejects_an_invalid_anthropic_model_id(cookies, bad_model):
+    result = cookies.bake(extra_context={"llm_model": bad_model})
+
+    assert result.exit_code != 0
+
+
+def test_bake_rejects_an_api_slug_that_does_not_end_in_api(cookies):
+    result = cookies.bake(extra_context={"api_slug": "nav-variance-commentary-service"})
+
+    assert result.exit_code != 0
+
+
+def test_bake_keeps_config_free_of_engineering_config(cookies):
+    """config/ holds business-owned mappings only — an llm.yaml there drifts against .env."""
+    result = cookies.bake()
+
+    config = result.project_path / "nav-variance-commentary-api" / "config"
+    assert (config / "routing_map.yaml").exists()
+    assert not (config / "llm.yaml").exists()

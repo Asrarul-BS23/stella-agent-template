@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+{%- if cookiecutter.include_sqs == "yes" %}
+    environment:
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      - localstack
+{%- endif %}
+{%- if cookiecutter.include_sqs == "yes" %}
+
+  localstack:
+    image: localstack/localstack:latest
+    environment:
+      SERVICES: sqs
+    ports:
+      - "4566:4566"
+{%- endif %}
+{%- if cookiecutter.include_db == "yes" %}
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_PASSWORD}"
+    ports:
+      - "1433:1433"
+{%- endif %}

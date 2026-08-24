@@ -1,0 +1,23 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-dotenv
+pyyaml
+httpx
+langgraph
+langchain
+{% if cookiecutter.llm_provider == "anthropic" -%}
+langchain-anthropic
+{% elif cookiecutter.llm_provider == "openai" -%}
+langchain-openai
+{% else -%}
+langchain-ollama
+{% endif -%}
+{%- if cookiecutter.include_sqs == "yes" %}
+aiobotocore
+{%- endif %}
+{%- if cookiecutter.include_db == "yes" %}
+aioodbc
+sqlalchemy
+{%- endif %}

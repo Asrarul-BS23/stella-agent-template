@@ -1,0 +1,9 @@
+# Business-owned mapping from each taxonomy class to a destination workflow queue.
+# Validated on startup — the app refuses to start if a class is missing a mapping.
+# Engineering does not decide these values; the business does. Never mirror this as an if/elif.
+
+classes:
+  CLASS_A: queue_alpha
+  CLASS_B: queue_beta
+  CLASS_C: queue_gamma
+  OTHER: human_review

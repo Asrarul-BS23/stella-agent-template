@@ -1,0 +1,22 @@
+{
+  "project_name": "NAV Variance Commentary",
+  "repo_slug": "{{ cookiecutter.project_name|lower|replace(' ', '-')|replace('_', '-') }}",
+  "api_slug": "{{ cookiecutter.repo_slug }}-api",
+  "description": "Bounded-extraction agent: unstructured input -> LLM structured output -> deterministic validation -> human confirmation",
+  "author_name": "Asrarul Hoque",
+  "python_version": "3.11",
+  "pipeline_name": "triage",
+  "llm_provider": ["anthropic", "openai", "ollama"],
+  "llm_model": "claude-opus-5",
+  "dep_manager": ["pip-tools", "uv"],
+  "include_domain_layer": ["no", "yes"],
+  "include_services_layer": ["yes", "no"],
+  "include_sqs": ["yes", "no"],
+  "include_db": ["yes", "no"],
+  "include_gdpr_worker": ["yes", "no"],
+  "include_eval_harness": ["yes", "no"],
+  "include_docker": ["yes", "no"],
+  "include_bmad_docs": ["yes", "no"],
+  "__package": "app",
+  "_copy_without_render": ["*.jinja"]
+}

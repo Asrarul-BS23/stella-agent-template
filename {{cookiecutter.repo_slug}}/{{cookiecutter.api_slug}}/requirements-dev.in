@@ -1,0 +1,11 @@
+-c requirements.txt
+
+pytest
+pytest-asyncio
+respx
+{% if cookiecutter.include_sqs == "yes" -%}
+moto[server]
+{% endif -%}
+ruff
+mypy
+types-PyYAML

@@ -1,0 +1,13 @@
+{
+  "sample_id": "sample_001",
+  "source_text": "Reference ID ACC-4821 was raised on 14 March 2026 for an amount of 12,500. The counterparty disputed the figure and asked for the matter to be escalated.",
+  "expected": {
+    "extraction_class": "CLASS_A",
+    "escalation_detected": true,
+    "entities": {
+      "reference_id": "ACC-4821",
+      "amount": "12,500",
+      "effective_date": "14 March 2026"
+    }
+  }
+}
