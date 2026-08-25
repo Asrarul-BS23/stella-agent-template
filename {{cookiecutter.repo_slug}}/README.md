@@ -2,9 +2,13 @@
 
 {{ cookiecutter.description }}
 
-Generated from `stella-agent-template`. Every module outside the shared plumbing is a stub: its
-docstring states what belongs in it and which boundary it must respect. Implement them in
-dependency order — schemas, then prompts, then the LLM factory, then the pipeline nodes.
+Generated from `stella-agent-template`. Only the cross-project plumbing ships as code; every
+layer directory under `app/` carries a `README.md` naming the modules to create there and the
+boundaries they must hold. `bmad-docs/architecture/project-structure.md` has the full target
+structure.
+
+Build in dependency order: schemas, then the prompt loader and its first version file, then the
+LLM factory and its provider adapter, then the pipeline state, nodes, and graph wiring.
 
 ## Repository layout
 

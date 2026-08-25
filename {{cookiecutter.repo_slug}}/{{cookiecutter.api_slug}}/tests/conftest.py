@@ -1,5 +1,5 @@
 # Modified by: {{ cookiecutter.author_name }}
-"""Shared pytest fixtures and the env defaults that let Settings construct without a real .env."""
+"""Shared fixtures and the env defaults that let Settings construct without a real .env."""
 
 import os
 
@@ -37,21 +37,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Skip integration and eval tests unless their flag was passed."""
-    for marker, flag, reason in (
-        ("integration", "--run-integration", "needs --run-integration"),
-        ("eval", "--run-eval", "needs --run-eval"),
-    ):
+    for marker, flag in (("integration", "--run-integration"), ("eval", "--run-eval")):
         if not config.getoption(flag):
-            skip = pytest.mark.skip(reason=reason)
+            skip = pytest.mark.skip(reason=f"needs {flag}")
             for item in items:
                 if marker in item.keywords:
                     item.add_marker(skip)
-
-
-@pytest.fixture
-def source_text() -> str:
-    """A short, grounded sample input every unit test can reuse."""
-    return (
-        "Reference ID ACC-4821 was raised on 14 March 2026 for an amount of 12,500. "
-        "The counterparty disputed the figure and asked for escalation."
-    )

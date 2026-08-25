@@ -44,12 +44,6 @@ if "{{ cookiecutter.include_docker }}" != "yes":
 if "{{ cookiecutter.include_bmad_docs }}" != "yes":
     drop("bmad-docs")
 
-# Only the selected provider's adapter ships — an unused adapter is an untested import path.
-providers_dir = API / "app" / "infra" / "llm" / "providers"
-for name in ("anthropic", "openai", "ollama"):
-    if name != PROVIDER:
-        drop(str(providers_dir / f"{name}_provider.py"))
-
 (API / "logs").mkdir(exist_ok=True)
 (API / "logs" / ".gitkeep").touch()
 

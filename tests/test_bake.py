@@ -10,9 +10,11 @@ def test_bake_with_defaults_produces_the_expected_layout(cookies):
     assert result.exception is None
     api = result.project_path / "nav-variance-commentary-api"
     assert (api / "app" / "main.py").exists()
-    assert (api / "app" / "workers" / "triage" / "graph.py").exists()
-    assert (api / "app" / "infra" / "prompts" / "versions" / "v1.0.0.yaml").exists()
     assert (api / "tests" / "unit" / "test_scaffolding.py").exists()
+    # Layer directories ship as a package plus a README stating what belongs in them.
+    for layer in ("api", "core", "workers", "services", "infra", "schemas", "utils"):
+        assert (api / "app" / layer / "__init__.py").exists(), layer
+        assert (api / "app" / layer / "README.md").exists(), layer
     assert (api / ".env").exists()
     assert (result.project_path / "bmad-docs" / "architecture" / "tech-stack.md").exists()
 
@@ -38,13 +40,34 @@ def test_bake_prunes_every_unselected_layer(cookies):
     assert not (result.project_path / "bmad-docs").exists()
 
 
-def test_bake_generates_only_the_selected_provider_adapter(cookies):
+def test_bake_ships_no_implementation_modules(cookies):
+    """Layer directories carry a README and a package marker — never a stubbed module."""
+    result = cookies.bake()
+
+    app_dir = result.project_path / "nav-variance-commentary-api" / "app"
+    shipped = {path.name for path in app_dir.rglob("*.py")}
+    # Only the cross-project plumbing ships as code; everything else is the project's to write.
+    assert shipped == {
+        "__init__.py",
+        "main.py",
+        "health.py",
+        "config.py",
+        "yaml_config.py",
+        "response.py",
+        "logging.py",
+        "exceptions.py",
+    }
+    for path in app_dir.rglob("*.py"):
+        assert "NotImplementedError" not in path.read_text(encoding="utf-8"), path
+
+
+def test_bake_accepts_a_non_anthropic_provider(cookies):
     result = cookies.bake(extra_context={"llm_provider": "openai", "llm_model": "gpt-4o"})
 
     assert result.exit_code == 0
-    providers = result.project_path / "nav-variance-commentary-api" / "app" / "infra" / "llm" / "providers"
-    assert (providers / "openai_provider.py").exists()
-    assert not (providers / "anthropic_provider.py").exists()
+    api = result.project_path / "nav-variance-commentary-api"
+    assert "OPENAI_API_KEY" in (api / ".env.example").read_text(encoding="utf-8")
+    assert "langchain-openai" in (api / "requirements.in").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("bad_model", ["claude-haiku-4.5", "claude-sonnet-4-5-20250929"])

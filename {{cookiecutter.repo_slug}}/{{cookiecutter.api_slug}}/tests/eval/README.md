@@ -1,15 +1,20 @@
 # Eval harness
 
-Scores the {{ cookiecutter.pipeline_name }} pipeline against a labelled sample set. This is the only
-suite that calls a real LLM, so it is opt-in:
+Scores the {{ cookiecutter.pipeline_name }} pipeline against a labelled sample set. This is the only suite that
+calls a real LLM, so it is opt-in:
 
 ```bash
 pytest tests/eval --run-eval
 ```
 
-## Samples
+## What belongs here
 
-One JSON file per case in `samples/`, shaped as:
+- `loader.py` — reads the labelled samples off disk
+- `runner.py` — runs each sample through the pipeline and accumulates the metrics
+- `test_eval_thresholds.py` — asserts the thresholds, marked `@pytest.mark.eval`
+- `samples/` — one JSON file per case
+
+Sample shape:
 
 ```json
 {
@@ -23,15 +28,18 @@ One JSON file per case in `samples/`, shaped as:
 }
 ```
 
-## Reported metrics
+## Metrics
 
-Each is reported as its own number — never averaged into one score, because they fail for
-different reasons and have different thresholds:
+Report each as its own number. Never average them into one score — they fail for different
+reasons and carry different thresholds.
 
 | Metric | Target |
 |---|---|
 | Classification accuracy | ≥ 90% |
 | Escalation recall | ≥ 95% |
 | Ungrounded-number count | 0 |
+
+A single ungrounded number is a hallucination, not a rounding error — the target is zero, not
+"low".
 
 Re-run the harness after every prompt-version bump and record the numbers against that version.

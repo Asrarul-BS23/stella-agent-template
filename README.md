@@ -99,39 +99,54 @@ commented-out blocks are left behind.
 
 ## What you get
 
+**This is scaffolding, not a starter app.** No project module is written for you and no stub is
+left to delete. Each layer directory ships as a Python package plus a `README.md` stating what
+belongs in it and which boundaries it must hold — you create every module yourself.
+
 ```
 trade-break-triage/
 ├── bmad-docs/architecture/     project-structure, coding-standards, tech-stack — pre-filled
 └── trade-break-triage-api/
     ├── app/
-    │   ├── api/                HTTP routes only
-    │   ├── core/               config.py (the only reader of env vars) + yaml_config.py
-    │   ├── workers/            the LangGraph pipeline, one file per node
-    │   ├── services/           clients for other systems
-    │   ├── infra/              llm/ prompts/ sqs/ db/
-    │   ├── schemas/            shared Pydantic contracts
-    │   └── utils/              logging, exceptions
-    ├── config/                 business-owned mappings only, validated at startup
-    ├── tests/                  unit / integration / eval
+    │   ├── api/                README + health.py
+    │   ├── core/               README + config.py, yaml_config.py
+    │   ├── domain/             README                     (optional layer)
+    │   ├── workers/            README + <pipeline>/nodes/ (empty packages)
+    │   ├── services/           README
+    │   ├── infra/              README, one per llm/ prompts/ sqs/ db/
+    │   ├── schemas/            README + response.py
+    │   └── utils/              README + logging.py, exceptions.py
+    ├── config/                 README + routing_map.yaml, validated at startup
+    ├── tests/                  README per unit/ integration/ eval/
     ├── requirements.in → .txt
-    └── run.py
+    ├── Dockerfile, docker-compose.yml
+    └── run.py, main.py, .env.example, pyproject.toml
 ```
 
-**This is scaffolding, not a starter app.** You get the structure, the boundaries, and the
-plumbing that is identical in every one of our projects — the settings object, the logger, the
-response envelope, the app factory with startup config validation, the YAML config loader, and
-the graph wiring. Everything project-specific is a stub: a module docstring stating what belongs
-in the file and which boundary it must respect, a real signature, and `raise NotImplementedError`.
+Eight Python files ship, 286 lines in total, and they are the cross-project plumbing that would
+otherwise be retyped identically in every repo:
 
-So `app/infra/sqs/consumer.py` exists and documents the delete-after-commit invariant, but does
-not ship a poll loop. `app/infra/llm/providers/<provider>.py` exists and checks its API key, but
-does not choose your model parameters. The prompt version file exists with the right shape and a
-placeholder body. Nothing pretends to be a working pipeline you then have to unpick.
+| File | Why it ships |
+|---|---|
+| `app/core/config.py` | The `Settings` object — the only reader of env vars |
+| `app/core/yaml_config.py` | Loads `config/*.yaml`, plus `require_keys()` for startup validation |
+| `app/utils/logging.py` | `get_logger()` with the `extra={...}` context formatter |
+| `app/utils/exceptions.py` | The exception hierarchy, one module |
+| `app/schemas/response.py` | `APIResponse[T]`, the envelope every endpoint returns |
+| `app/api/health.py` | The health route, and the reference for the response shape |
+| `app/main.py` | App factory, startup config validation, error handlers |
+| `run.py` | Dev entrypoint |
 
-What runs immediately on a fresh generation: `pytest` (4 scaffolding smoke tests — settings load,
-startup validation passes, `/health` answers, the graph compiles), `ruff check .`, and
-`mypy app` under `--strict`. All three are clean, so the first thing you add is measured against
-a green baseline.
+So `app/infra/sqs/` arrives as an empty package with a README that names the five modules to
+write and states the delete-after-commit invariant they must preserve — not a `publisher.py` with
+`raise NotImplementedError` in it. The rules survive; the files are yours.
+
+What runs immediately on a fresh generation: `pytest` (2 smoke tests — settings load, startup
+validation passes and `/health` answers), `ruff check .`, and `mypy app` under `--strict`. All
+three are clean, so the first thing you add is measured against a green baseline.
+
+The target structure — every module you are expected to create, and the boundaries between them —
+is written out in the generated `bmad-docs/architecture/project-structure.md`.
 
 Each generated project's own README covers its setup, how to add a dependency, and how to run
 its tests.

@@ -2,15 +2,5 @@
 """Shared Pydantic model exports for the schema layer."""
 
 from app.schemas.response import APIResponse
-from app.schemas.{{ cookiecutter.pipeline_name }} import (
-    ExtractedEntities,
-    ExtractionClass,
-    ExtractionResult,
-)
 
-__all__ = [
-    "APIResponse",
-    "ExtractedEntities",
-    "ExtractionClass",
-    "ExtractionResult",
-]
+__all__ = ["APIResponse"]

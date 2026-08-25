@@ -14,7 +14,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
-from app.api.{{ cookiecutter.pipeline_name }} import router as {{ cookiecutter.pipeline_name }}_router
 from app.core.yaml_config import require_keys
 from app.schemas import APIResponse
 from app.utils.exceptions import ConfigError
@@ -26,8 +25,8 @@ logger = get_logger(__name__)
 def _validate_startup_config() -> None:
     """Validate every business-owned config file, or refuse to boot.
 
-    Add a `require_keys` call here for each new file under config/, and call
-    `validate_prompt_file(settings.prompt_version)` once the prompt loader is implemented.
+    Add a `require_keys` call per file under config/, and a `validate_prompt_file` call once
+    app/infra/prompts/ exists.
     """
     require_keys("routing_map", "classes")
     logger.info("Startup configuration validated")
@@ -35,19 +34,21 @@ def _validate_startup_config() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Validate config, then start and cleanly stop any background task this app owns."""
-    _validate_startup_config()
+    """Validate config, then start and cleanly stop any background task this app owns.
 {%- if cookiecutter.include_sqs == "yes" %}
-    # Start the queue consumer and DLQ watcher here once app/infra/sqs is implemented:
-    #   task = asyncio.create_task(consume_queue(settings.sqs_queue_url, dispatch_event, ...))
-    # Cancel and await every task in the finally block so shutdown stays clean.
+
+    Start the queue consumer and DLQ watcher here once app/infra/sqs/ exists — create them with
+    `asyncio.create_task`, then cancel and await every task in a `finally` block so shutdown
+    stays clean.
 {%- endif %}
+    """
+    _validate_startup_config()
     yield
 
 
 app = FastAPI(title="{{ cookiecutter.project_name }}", lifespan=lifespan)
 app.include_router(health_router)
-app.include_router({{ cookiecutter.pipeline_name }}_router)
+# Register each new router from app/api/ here.
 
 
 @app.exception_handler(RequestValidationError)
