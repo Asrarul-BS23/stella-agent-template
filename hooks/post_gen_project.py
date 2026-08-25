@@ -32,9 +32,6 @@ if "{{ cookiecutter.include_sqs }}" != "yes":
 if "{{ cookiecutter.include_db }}" != "yes":
     drop(str(API / "app" / "infra" / "db"))
 
-if "{{ cookiecutter.include_gdpr_worker }}" != "yes":
-    drop(str(API / "app" / "workers" / "gdpr"))
-
 if "{{ cookiecutter.include_eval_harness }}" != "yes":
     drop(str(API / "tests" / "eval"))
 
@@ -52,11 +49,11 @@ example = API / ".env.example"
 if example.exists():
     (API / ".env").write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
 
-subprocess.run(["git", "init", "-q"], check=False)
+subprocess.run(["git", "init", "-q"], cwd=API, check=False)
 
 print()
-print(f"Scaffolded {Path.cwd().name}")
-print(f"  cd {Path.cwd().name}/{API}")
+print(f"Scaffolded {Path.cwd().name} (product folder - not a repo)")
+print(f"  cd {Path.cwd().name}/{API}          # the git repo lives here")
 print("  python -m venv .venv")
 print(r"  .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate")
 print("  pip install pip-tools")

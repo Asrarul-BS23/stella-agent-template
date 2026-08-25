@@ -1,7 +1,9 @@
-# Coding Standards
+# Coding Standards — API (Python)
 
-Code-style and implementation conventions only. What gets built, on what stack, with what event
-shapes lives in `tech-stack.md` and `project-structure.md` — this document does not repeat it.
+Code-style and implementation conventions for the `{{ cookiecutter.api_slug }}` repo only. What
+gets built, on what stack, with what event shapes lives in `tech-stack.md` and
+`project-structure.md` — this document does not repeat it. The UI has its own standards in
+`coding-standards-ui.md`.
 
 ## File size
 

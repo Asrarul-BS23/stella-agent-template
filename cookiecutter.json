@@ -28,10 +28,6 @@
     "yes",
     "no"
   ],
-  "include_gdpr_worker": [
-    "yes",
-    "no"
-  ],
   "include_eval_harness": [
     "yes",
     "no"

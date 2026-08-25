@@ -11,12 +11,25 @@ def test_bake_with_defaults_produces_the_expected_layout(cookies):
     api = result.project_path / "nav-variance-commentary-api"
     assert (api / "app" / "main.py").exists()
     assert (api / "tests" / "unit" / "test_scaffolding.py").exists()
-    # Layer directories ship as a package plus a README stating what belongs in them.
+    # Every layer directory ships as an importable package, empty of modules.
     for layer in ("api", "core", "workers", "services", "infra", "schemas", "utils"):
         assert (api / "app" / layer / "__init__.py").exists(), layer
-        assert (api / "app" / layer / "README.md").exists(), layer
     assert (api / ".env").exists()
-    assert (result.project_path / "bmad-docs" / "architecture" / "tech-stack.md").exists()
+    # The repo root is the service, not the product folder.
+    assert (api / ".gitignore").exists()
+    assert (api / "README.md").exists()
+    assert (api / "docker-compose.yml").exists()
+    assert not (result.project_path / ".gitignore").exists()
+    assert not (result.project_path / "README.md").exists()
+    assert (api / ".git").is_dir()
+    assert not (result.project_path / ".git").exists()
+    arch = result.project_path / "bmad-docs" / "architecture"
+    assert {path.name for path in arch.iterdir()} == {
+        "project-structure.md",
+        "tech-stack.md",
+        "coding-standards-api.md",
+        "coding-standards-ui.md",
+    }
 
 
 def test_bake_prunes_every_unselected_layer(cookies):
@@ -34,7 +47,7 @@ def test_bake_prunes_every_unselected_layer(cookies):
 
     assert result.exit_code == 0
     api = result.project_path / "nav-variance-commentary-api"
-    for pruned in ("app/infra/sqs", "app/infra/db", "app/workers/gdpr", "app/services", "tests/eval"):
+    for pruned in ("app/infra/sqs", "app/infra/db", "app/services", "tests/eval"):
         assert not (api / pruned).exists(), pruned
     assert not (api / "Dockerfile").exists()
     assert not (result.project_path / "bmad-docs").exists()
@@ -106,3 +119,18 @@ def test_bake_ships_one_dependency_workflow_only(cookies):
     dockerfile = (api / "Dockerfile").read_text(encoding="utf-8")
     assert "uv sync" not in dockerfile
     assert "pip install --no-cache-dir -r requirements.txt" in dockerfile
+
+
+def test_bake_never_ships_a_gdpr_worker(cookies):
+    """The GDPR cascade is project-specific; it is not part of the scaffolding."""
+    result = cookies.bake()
+
+    assert not (result.project_path / "nav-variance-commentary-api" / "app" / "workers" / "gdpr").exists()
+
+
+def test_bake_ships_no_per_directory_readmes_under_app(cookies):
+    """project-structure.md is the single authoritative structure document."""
+    result = cookies.bake()
+
+    app_dir = result.project_path / "nav-variance-commentary-api" / "app"
+    assert list(app_dir.rglob("README.md")) == []

@@ -75,9 +75,9 @@ If cookiecutter says the template is already cloned and asks whether to re-downl
 | Variable | Default | Notes |
 |---|---|---|
 | `project_name` | NAV Variance Commentary | The human name; everything else derives from it |
-| `repo_slug` | derived kebab-case | The monorepo root directory |
-| `api_slug` | `<repo_slug>-api` | Must end in `-api`. A UI later sits beside it as `<repo_slug>-ui` |
-| `description` | one line | Goes into `pyproject.toml` and both READMEs |
+| `repo_slug` | derived kebab-case | The **product folder** — not a repo itself |
+| `api_slug` | `<repo_slug>-api` | Must end in `-api`. The API repo. The UI repo sits beside it as `<repo_slug>-ui`. |
+| `description` | one line | Goes into `pyproject.toml` and the service README |
 | `author_name` | Asrarul Hoque | **Change this to your own name** — it becomes the `# Modified by:` header on every generated file |
 | `python_version` | 3.11 | Drives `requires-python`, the ruff target, and the Docker base image |
 | `pipeline_name` | `triage` | snake_case. Becomes `app/workers/<name>/`, `app/schemas/<name>.py`, the route prefix, and the state class name (`triage` → `TriageState`) |
@@ -86,42 +86,62 @@ If cookiecutter says the template is already cloned and asks whether to re-downl
 | `include_domain_layer` | no | `app/domain/` for deterministic, LLM-free business rules |
 | `include_services_layer` | yes | `app/services/` clients for other systems |
 | `include_sqs` | yes | Publisher, consumer, DLQ watcher, queue bootstrap |
-| `include_db` | yes | MSSQL async engine + idempotency dedup |
-| `include_gdpr_worker` | yes | Erasure-event cascade worker |
+| `include_db` | yes | `app/infra/db/` for the engine and idempotency dedup |
 | `include_eval_harness` | yes | `tests/eval/` labelled-sample scoring |
-| `include_docker` | yes | Dockerfile + local compose stack |
-| `include_bmad_docs` | yes | `bmad-docs/architecture/` pre-filled for this project |
+| `include_docker` | yes | Dockerfile + the service compose stack |
+| `include_bmad_docs` | yes | `bmad-docs/architecture/` pre-filled for this product |
 
-Answering `no` to an `include_*` prompt deletes that layer entirely — no dead code and no
-commented-out blocks are left behind.
+Answering `no` to an `include_*` prompt drops that directory and every reference to it from the
+generated architecture docs.
 
 ---
 
 ## What you get
 
 **This is scaffolding, not a starter app.** No project module is written for you and no stub is
-left to delete. Each layer directory ships as a Python package plus a `README.md` stating what
-belongs in it and which boundaries it must hold — you create every module yourself.
+left to delete. Each layer directory arrives as an empty Python package; what belongs in it and
+which boundaries it must hold are stated in the generated `project-structure.md`.
+
+The generated tree is a **product folder holding two repos**. The product folder is not itself a
+repository — only the services are. `git init` runs in the API directory.
 
 ```
-trade-break-triage/
-├── bmad-docs/architecture/     project-structure, coding-standards, tech-stack — pre-filled
-└── trade-break-triage-api/
-    ├── app/
-    │   ├── api/                README + health.py
-    │   ├── core/               README + config.py, yaml_config.py
-    │   ├── domain/             README                     (optional layer)
-    │   ├── workers/            README + <pipeline>/nodes/ (empty packages)
-    │   ├── services/           README
-    │   ├── infra/              README, one per llm/ prompts/ sqs/ db/
-    │   ├── schemas/            README + response.py
-    │   └── utils/              README + logging.py, exceptions.py
-    ├── config/                 README + routing_map.yaml, validated at startup
-    ├── tests/                  README per unit/ integration/ eval/
-    ├── requirements.in → .txt
-    ├── Dockerfile, docker-compose.yml
-    └── run.py, main.py, .env.example, pyproject.toml
+trade-break-triage/                     product folder — not a repo
+│
+├── bmad-docs/
+│   └── architecture/
+│       ├── project-structure.md        ## API / ## UI / ## Boundary
+│       ├── tech-stack.md               ## Shared / ## API / ## UI
+│       ├── coding-standards-api.md     Python
+│       └── coding-standards-ui.md      TypeScript
+│
+├── trade-break-triage-api/             ← the repo
+│   ├── .gitignore, README.md
+│   ├── docker-compose.yml              this service's stack
+│   ├── Dockerfile, .dockerignore, .env.example
+│   ├── pyproject.toml                  ruff, mypy, pytest config only
+│   ├── requirements.in → .txt, requirements-dev.in → .txt
+│   ├── run.py
+│   ├── app/
+│   │   ├── main.py, api/health.py
+│   │   ├── core/                       config.py, yaml_config.py
+│   │   ├── domain/                     (optional layer)
+│   │   ├── workers/<pipeline>/nodes/   empty packages
+│   │   ├── services/
+│   │   ├── infra/                      llm/ prompts/ sqs/ db/
+│   │   ├── schemas/                    response.py
+│   │   └── utils/                      logging.py, exceptions.py
+│   ├── config/                         routing_map.yaml, validated at startup
+│   ├── logs/
+│   └── tests/                          conftest.py, unit/, integration/, eval/
+│
+└── trade-break-triage-ui/              ← a separate repo, with its own compose
 ```
+
+The UI is not generated — it is its own repo, created separately. What the template does provide
+is its architecture: the expected `src/` structure, the TypeScript standards, and the contract
+between the two, all in `bmad-docs/`. That is why `bmad-docs/` sits at the product level rather
+than inside the API repo — bury it in the API and the UI work has no document set to plan against.
 
 Eight Python files ship, 286 lines in total, and they are the cross-project plumbing that would
 otherwise be retyped identically in every repo:
@@ -137,9 +157,12 @@ otherwise be retyped identically in every repo:
 | `app/main.py` | App factory, startup config validation, error handlers |
 | `run.py` | Dev entrypoint |
 
-So `app/infra/sqs/` arrives as an empty package with a README that names the five modules to
-write and states the delete-after-commit invariant they must preserve — not a `publisher.py` with
-`raise NotImplementedError` in it. The rules survive; the files are yours.
+So `app/infra/sqs/` arrives as an empty package. The five modules to write and the
+delete-after-commit invariant they must preserve are stated in `project-structure.md` — not in a
+`publisher.py` with `raise NotImplementedError` in it. The rules survive; the files are yours.
+
+There are no per-directory READMEs. One authoritative structure document beats twelve satellite
+files that drift out of sync with it.
 
 What runs immediately on a fresh generation: `pytest` (2 smoke tests — settings load, startup
 validation passes and `/health` answers), `ruff check .`, and `mypy app` under `--strict`. All
@@ -215,7 +238,7 @@ can pin the version they generated from.
 |---|---|
 | `cookiecutter.json` | The prompts, their defaults, and the derived values |
 | `hooks/pre_gen_project.py` | Answer validation — a non-zero exit aborts before any file is written |
-| `hooks/post_gen_project.py` | Pruning, `.env` seeding, `git init` |
+| `hooks/post_gen_project.py` | Pruning, `.env` seeding, `git init` inside the API directory |
 | `{{cookiecutter.repo_slug}}/` | Everything here is rendered through Jinja2, filenames included |
 | `tests/test_bake.py` | Bake tests |
 
