@@ -34,7 +34,7 @@ cookiecutter --version
 ## Generate a new project
 
 ```bash
-cookiecutter gh:stella-international/stella-agent-template
+cookiecutter gh:Asrarul-BS23/stella-agent-template
 ```
 
 Cookiecutter prompts for each value; press Enter to accept a default. It clones the template to
@@ -46,7 +46,7 @@ folder in your current working directory, not inside a clone of this template.
 ### Non-interactive
 
 ```bash
-cookiecutter gh:stella-international/stella-agent-template --no-input \
+cookiecutter gh:Asrarul-BS23/stella-agent-template --no-input \
     project_name="Trade Break Triage" \
     pipeline_name=break_triage \
     include_domain_layer=yes
@@ -56,13 +56,13 @@ cookiecutter gh:stella-international/stella-agent-template --no-input \
 
 ```bash
 # reuse the answers you gave last time
-cookiecutter gh:stella-international/stella-agent-template --replay
+cookiecutter gh:Asrarul-BS23/stella-agent-template --replay
 
 # pin a released version of the template instead of whatever main holds
-cookiecutter gh:stella-international/stella-agent-template --checkout v1.0
+cookiecutter gh:Asrarul-BS23/stella-agent-template --checkout v1.0
 
 # generate somewhere other than the current directory
-cookiecutter gh:stella-international/stella-agent-template -o ../projects
+cookiecutter gh:Asrarul-BS23/stella-agent-template -o ../projects
 ```
 
 If cookiecutter says the template is already cloned and asks whether to re-download, answer
@@ -214,7 +214,7 @@ structure and back-porting by hand is how the four projects this template came f
 with three different layer vocabularies.
 
 ```bash
-git clone https://github.com/stella-international/stella-agent-template.git
+git clone https://github.com/Asrarul-BS23/stella-agent-template.git
 cd stella-agent-template
 pip install pytest pytest-cookies
 pytest tests
