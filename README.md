@@ -84,6 +84,7 @@ If cookiecutter says the template is already cloned and asks whether to re-downl
 | `llm_provider` | anthropic / openai / ollama | Only the selected adapter is generated |
 | `llm_model` | `claude-opus-5` | Validated — a dotted or date-suffixed Claude ID is rejected |
 | `include_domain_layer` | no | `app/domain/` for deterministic, LLM-free business rules |
+| `include_business_config` | no | `config/` + its YAML loader. Only when a non-engineer genuinely owns some values — otherwise everything is `.env`. |
 | `include_services_layer` | yes | `app/services/` clients for other systems |
 | `include_sqs` | yes | Publisher, consumer, DLQ watcher, queue bootstrap |
 | `include_db` | yes | `app/infra/db/` for the engine and idempotency dedup |
@@ -124,14 +125,14 @@ trade-break-triage/                     product folder — not a repo
 │   ├── run.py
 │   ├── app/
 │   │   ├── main.py, api/health.py
-│   │   ├── core/                       config.py, yaml_config.py
+│   │   ├── core/                       config.py (+ yaml_config.py, optional)
 │   │   ├── domain/                     (optional layer)
 │   │   ├── workers/<pipeline>/nodes/   empty packages
 │   │   ├── services/
 │   │   ├── infra/                      llm/ prompts/ sqs/ db/
 │   │   ├── schemas/                    response.py
 │   │   └── utils/                      logging.py, exceptions.py
-│   ├── config/                         routing_map.yaml, validated at startup
+│   ├── config/                         (optional) routing_map.yaml, validated at startup
 │   ├── logs/
 │   └── tests/                          conftest.py, unit/, integration/, eval/
 │
@@ -143,13 +144,13 @@ is its architecture: the expected `src/` structure, the TypeScript standards, an
 between the two, all in `bmad-docs/`. That is why `bmad-docs/` sits at the product level rather
 than inside the API repo — bury it in the API and the UI work has no document set to plan against.
 
-Eight Python files ship, 286 lines in total, and they are the cross-project plumbing that would
-otherwise be retyped identically in every repo:
+Seven or eight Python files ship — the cross-project plumbing that would otherwise be retyped
+identically in every repo:
 
 | File | Why it ships |
 |---|---|
 | `app/core/config.py` | The `Settings` object — the only reader of env vars |
-| `app/core/yaml_config.py` | Loads `config/*.yaml`, plus `require_keys()` for startup validation |
+| `app/core/yaml_config.py` | Only with `include_business_config` — loads `config/*.yaml` and `require_keys()` |
 | `app/utils/logging.py` | `get_logger()` with the `extra={...}` context formatter |
 | `app/utils/exceptions.py` | The exception hierarchy, one module |
 | `app/schemas/response.py` | `APIResponse[T]`, the envelope every endpoint returns |

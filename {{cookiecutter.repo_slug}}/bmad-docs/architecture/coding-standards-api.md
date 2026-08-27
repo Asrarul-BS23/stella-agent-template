@@ -71,7 +71,12 @@ async def health() -> APIResponse[None]:
 
 ## Config-driven business logic
 
-- A mapping owned by the business, not engineering, lives in `config/` — never a hardcoded `if`/`elif` chain keyed on a business value
+- A mapping owned by the business, not engineering, is data — never a hardcoded `if`/`elif` chain keyed on a business value
+{%- if cookiecutter.include_business_config == "yes" %}
+- Business-owned mappings live in `config/`, loaded through `app/core/yaml_config.py`
+{%- else %}
+- This service has no `config/` directory yet; the first business-owned mapping introduces one, beside `app/` rather than inside it
+{%- endif %}
 - Config required for correct operation fails startup loudly if missing or malformed — never a silent default that masks a real gap
 
 ## LangGraph

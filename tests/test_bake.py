@@ -37,7 +37,6 @@ def test_bake_prunes_every_unselected_layer(cookies):
         extra_context={
             "include_sqs": "no",
             "include_db": "no",
-            "include_gdpr_worker": "no",
             "include_services_layer": "no",
             "include_eval_harness": "no",
             "include_docker": "no",
@@ -65,7 +64,6 @@ def test_bake_ships_no_implementation_modules(cookies):
         "main.py",
         "health.py",
         "config.py",
-        "yaml_config.py",
         "response.py",
         "logging.py",
         "exceptions.py",
@@ -96,13 +94,33 @@ def test_bake_rejects_an_api_slug_that_does_not_end_in_api(cookies):
     assert result.exit_code != 0
 
 
-def test_bake_keeps_config_free_of_engineering_config(cookies):
-    """config/ holds business-owned mappings only — an llm.yaml there drifts against .env."""
+def test_bake_omits_business_config_by_default(cookies):
+    """Most agents have nothing a non-engineer owns, so config/ is opt-in."""
     result = cookies.bake()
 
-    config = result.project_path / "nav-variance-commentary-api" / "config"
-    assert (config / "routing_map.yaml").exists()
-    assert not (config / "llm.yaml").exists()
+    api = result.project_path / "nav-variance-commentary-api"
+    assert not (api / "config").exists()
+    # Its loader goes with it — there would be nothing left to load.
+    assert not (api / "app" / "core" / "yaml_config.py").exists()
+    main = (api / "app" / "main.py").read_text(encoding="utf-8")
+    assert "yaml_config" not in main
+    assert "require_keys" not in main
+    assert "COPY config" not in (api / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_bake_with_business_config_wires_it_end_to_end(cookies):
+    """config/ holds business-owned mappings only — an llm.yaml there drifts against .env."""
+    result = cookies.bake(extra_context={"include_business_config": "yes"})
+
+    assert result.exit_code == 0
+    api = result.project_path / "nav-variance-commentary-api"
+    assert (api / "config" / "routing_map.yaml").exists()
+    assert not (api / "config" / "llm.yaml").exists()
+    assert (api / "app" / "core" / "yaml_config.py").exists()
+    assert 'require_keys("routing_map", "classes")' in (
+        api / "app" / "main.py"
+    ).read_text(encoding="utf-8")
+    assert "COPY config" in (api / "Dockerfile").read_text(encoding="utf-8")
 
 
 def test_bake_ships_one_dependency_workflow_only(cookies):

@@ -80,6 +80,11 @@ Starts this service{% if cookiecutter.include_sqs == "yes" %} plus LocalStack fo
 
 `.env` is git-ignored and seeded from `.env.example` at generation time. `app/core/config.py` is
 the only place environment variables are read — nothing else calls `os.getenv()`.
-
+{% if cookiecutter.include_business_config == "yes" %}
 `config/` holds business-owned mappings only, validated at startup. Provider, model, thresholds,
 and connection targets belong in `.env`, not there.
+{%- else %}
+This service has no `config/` directory — every value is engineering-owned and lives in `.env`.
+Add `config/` only when a value is genuinely decided outside engineering; see
+`../bmad-docs/architecture/project-structure.md` under Configuration.
+{%- endif %}

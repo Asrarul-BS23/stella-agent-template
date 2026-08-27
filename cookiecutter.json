@@ -16,6 +16,10 @@
     "no",
     "yes"
   ],
+  "include_business_config": [
+    "no",
+    "yes"
+  ],
   "include_services_layer": [
     "yes",
     "no"

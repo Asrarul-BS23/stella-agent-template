@@ -14,7 +14,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
+{%- if cookiecutter.include_business_config == "yes" %}
 from app.core.yaml_config import require_keys
+{%- endif %}
 from app.schemas import APIResponse
 from app.utils.exceptions import ConfigError
 from app.utils.logging import get_logger
@@ -23,12 +25,17 @@ logger = get_logger(__name__)
 
 
 def _validate_startup_config() -> None:
-    """Validate every business-owned config file, or refuse to boot.
-
+    """Validate everything the app needs to run correctly, or refuse to boot.
+{% if cookiecutter.include_business_config == "yes" %}
     Add a `require_keys` call per file under config/, and a `validate_prompt_file` call once
     app/infra/prompts/ exists.
+{%- else %}
+    Add a `validate_prompt_file` call here once app/infra/prompts/ exists.
+{%- endif %}
     """
+{%- if cookiecutter.include_business_config == "yes" %}
     require_keys("routing_map", "classes")
+{%- endif %}
     logger.info("Startup configuration validated")
 
 

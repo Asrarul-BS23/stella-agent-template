@@ -53,7 +53,9 @@ is not a repository.
 {%- endif %}
 │   ├── schemas/              Shared Pydantic contracts — the only shapes crossing layers
 │   └── utils/                Logging, exceptions. No dependency on any other layer.
+{%- if cookiecutter.include_business_config == "yes" %}
 ├── config/                   Business-owned static config, validated on startup
+{%- endif %}
 ├── tests/                    unit / integration{% if cookiecutter.include_eval_harness == "yes" %} / eval{% endif %}
 {%- if cookiecutter.include_docker == "yes" %}
 ├── docker-compose.yml        This service's local stack
@@ -71,7 +73,7 @@ is not a repository.
 | Layer | Folder | Owns | Must not |
 |---|---|---|---|
 | API | `app/api/` | Parse a request, call a worker, shape the response. Every endpoint returns `APIResponse[T]`. | Hold business logic, or return a raw dict |
-| Config | `app/core/` | `Settings` and the `config/` YAML loader. The only reader of env vars. | Be bypassed — nothing else calls `os.getenv()` |
+| Config | `app/core/` | `Settings`{% if cookiecutter.include_business_config == "yes" %} and the `config/` YAML loader{% endif %}. The only reader of env vars. | Be bypassed — nothing else calls `os.getenv()` |
 {%- if cookiecutter.include_domain_layer == "yes" %}
 | Domain | `app/domain/` | Candidate generation, scoring, matching, conflict rules, confidence caps. Pure functions. | Import `app/infra/llm/`, or reach a DB driver directly |
 {%- endif %}
@@ -118,16 +120,31 @@ merged into one prompt. Bump the file rather than editing in place, and record i
 changed and why. The active version comes from `PROMPT_VERSION`, is validated at startup, and is
 logged on every run so any output traces back to the exact prompt that produced it.
 
-### `config/` vs `.env`
+### Configuration
+{% if cookiecutter.include_business_config == "yes" %}
+This service has both kinds, and they must not overlap.
 
-`config/` holds mappings the **business** owns — which class routes to which queue. Validated at
-startup: a missing key fails the boot rather than defaulting silently.
+| | Owned by | Read through | Holds |
+|---|---|---|---|
+| `config/*.yaml` | The business | `app/core/yaml_config.py` | Which class routes where, approved templates, sensitivity rules |
+| `.env` | Engineering | `app/core/config.py` | Provider, model, effort, prompt version, thresholds, connection targets, secrets |
 
-`.env`, read through `app/core/config.py`, holds what **engineering** owns — provider, model,
-effort, prompt version, thresholds, connection targets, secrets.
+`config/` is validated at startup: a missing key fails the boot rather than defaulting silently.
+It sits beside `app/`, not inside it, because it is data a non-engineer edits and an environment
+overrides — not part of the importable package.
 
-Never mirror one in the other. A second copy drifts, and a YAML nobody reads is worse than no
-YAML at all.
+Never mirror a value in both. A second copy drifts, and a YAML nobody reads is worse than no YAML
+at all.
+{%- else %}
+All configuration is engineering-owned and lives in `.env`, read through `app/core/config.py` —
+the only place environment variables are read. Nothing else calls `os.getenv()`.
+
+There is no `config/` directory in this service. Add one only when a value is genuinely decided by
+someone outside engineering — a routing map, an approved template set, a business rule table.
+When that happens it sits beside `app/` rather than inside it, is loaded by path at startup, and
+fails the boot loudly if a required key is missing. A YAML that only engineering edits belongs in
+`.env` instead.
+{%- endif %}
 
 ### Tests
 

@@ -26,6 +26,11 @@ if "{{ cookiecutter.include_domain_layer }}" != "yes":
 if "{{ cookiecutter.include_services_layer }}" != "yes":
     drop(str(API / "app" / "services"))
 
+# config/ earns its place only when a non-engineer genuinely owns some of these values.
+# Without it there is nothing to load, so its loader goes too.
+if "{{ cookiecutter.include_business_config }}" != "yes":
+    drop(str(API / "config"), str(API / "app" / "core" / "yaml_config.py"))
+
 if "{{ cookiecutter.include_sqs }}" != "yes":
     drop(str(API / "app" / "infra" / "sqs"))
 
